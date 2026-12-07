@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brital Atlas Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a small web studio selling websites to small businesses abroad
+   IDEA the High Atlas at dawn: layered red-earth ridges, snow, a website rising like the sun
+   PICTURE full-width ridge scene with a browser window resting on the peaks
+   COLOUR white sky, Atlas red-earth #b5452b dominant in the ridge band, cedar green support, saffron accent
+   TYPE Archivo 800 display + Outfit text
+   LAYOUT laptop: headline and buttons top-left, figures right, ridge picture full width beneath; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120c0a);--ink:light-dark(#1b1412,#f4eeea);--soft:light-dark(#5d514c,#bfb2ab);--red:light-dark(#b5452b,#c9553a);--red2:light-dark(#8e3220,#9c3a25);--cedar:light-dark(#1f5a44,#2f7a5d);--gold:#f0a91c;--panel:light-dark(#faf5f2,#1d1512);--line:light-dark(#ecdfd8,#33261f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,50px)}
+.band{padding-block:clamp(44px,6vw,92px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:12px;text-decoration:none;border:2px solid transparent;cursor:pointer;font:600 16px Outfit,sans-serif}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.wa{background:#1fa855;color:#fff}.btn.wa:hover{background:#178a45}
+.btn.line{border-color:currentColor;color:inherit}
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.lede{color:var(--soft);max-width:36em;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></symbol></svg>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:800 20px Archivo,sans-serif;letter-spacing:-.02em}
+.logo svg{width:38px;height:30px}
+.links{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.links a{color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{background:var(--panel)}
+.links .btn{min-height:42px;padding:0 16px;margin-left:6px;color:#fff}
+@media(max-width:760px){.links a:not(.btn){display:none}}
+</style>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 34L18 8l8 12 6-8 14 22z" fill="#b5452b"/><path d="M18 8l-5 8 3-1 2 2 3-3z" fill="#fff"/><circle cx="36" cy="7" r="5" fill="#f0a91c"/></svg>Brital Atlas Studio</a>
+    <div class="links">
+      <a href="#services">Services</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      <a class="btn wa wa-link" href="#contact"><svg><use href="#wa"/></svg>WhatsApp</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+.hero{padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(42px,6.4vw,80px)}
+.hero h1 span{color:var(--red)}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stats b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;color:var(--red)}
+.stats span{font-size:15px;color:var(--soft)}
+.ridge{display:block;width:100%;height:clamp(260px,34vw,440px);margin-top:clamp(28px,4vw,48px)}
+.sun{animation:up 1.6s ease-out both}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:760px){.hero .top{grid-template-columns:1fr}}
+</style>
+<header class="hero band" id="top">
+  <div class="wrap top">
+    <div>
+      <h1>Websites that bring <span>customers</span> to small businesses</h1>
+      <p class="lede">We design and build fast, mobile-friendly websites and landing pages for restaurants, barbers, salons, trainers and local shops. You send us your details on WhatsApp; we send you a finished site.</p>
+      <div class="cta"><a class="btn wa wa-link" href="#contact"><svg><use href="#wa"/></svg>Chat on WhatsApp</a><a class="btn line" href="#work">See our work</a></div>
+    </div>
+    <div class="stats">
+      <div><b>5 days</b><span>from brief to live site</span></div>
+      <div><b>From $299</b><span>one fixed price</span></div>
+      <div><b>2 rounds</b><span>of changes included</span></div>
+      <div><b>100%</b><span>mobile-friendly</span></div>
+    </div>
+  </div>
+  <svg class="ridge" viewBox="0 0 1400 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The Atlas mountains at sunrise with a website window resting on the peaks">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c4"/><stop offset="1" stop-color="#ffc27a"/></linearGradient>
+      <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9775a"/><stop offset="1" stop-color="#c25f43"/></linearGradient>
+      <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5452b"/><stop offset="1" stop-color="#963622"/></linearGradient>
+      <linearGradient id="r3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d2c1b"/><stop offset="1" stop-color="#5a1d11"/></linearGradient>
+    </defs>
+    <rect width="1400" height="440" fill="url(#sk)"/>
+    <circle class="sun" cx="1040" cy="150" r="70" fill="#f0a91c"/>
+    <path d="M0 300L160 200 260 250 420 130 560 230 700 160 860 240 1000 150 1160 230 1300 170 1400 210V440H0z" fill="url(#r1)" opacity=".7"/>
+    <path d="M420 130l-40 45 22-6 18 14 20-18 24 10z" fill="#fff" opacity=".85"/>
+    <path d="M1000 150l-34 38 20-5 14 12 18-16 20 8z" fill="#fff" opacity=".85"/>
+    <path d="M0 340L200 250 330 300 520 190 690 290 860 220 1030 300 1220 230 1400 290V440H0z" fill="url(#r2)"/>
+    <path d="M520 190l-46 50 26-7 20 16 24-20 26 12z" fill="#fff"/>
+    <path d="M0 400L240 330 420 380 640 320 860 380 1080 330 1400 370V440H0z" fill="url(#r3)"/>
+    <g fill="#1f5a44">
+      <path d="M150 380l18-50 18 50z"/><path d="M190 372l14-38 14 38z"/><path d="M1180 360l18-50 18 50z"/><path d="M1220 368l14-40 14 40z"/><path d="M900 384l12-34 12 34z"/>
+    </g>
+    <g transform="translate(560 96)">
+      <rect x="8" y="14" width="300" height="196" rx="14" fill="#5a1d11" opacity=".35"/>
+      <rect width="300" height="196" rx="14" fill="#fff"/>
+      <rect width="300" height="30" rx="14" fill="#f3e6df"/><rect y="16" width="300" height="14" fill="#f3e6df"/>
+      <circle cx="18" cy="15" r="5" fill="#e0614b"/><circle cx="34" cy="15" r="5" fill="#f0a91c"/><circle cx="50" cy="15" r="5" fill="#3aa86b"/>
+      <rect x="70" y="9" width="160" height="12" rx="6" fill="#fff"/>
+      <rect x="16" y="44" width="268" height="70" rx="8" fill="#1f5a44"/>
+      <rect x="28" y="58" width="120" height="12" rx="4" fill="#fff"/><rect x="28" y="76" width="90" height="8" rx="4" fill="#cfe3d9"/>
+      <rect x="28" y="92" width="60" height="14" rx="7" fill="#f0a91c"/>
+      <circle cx="238" cy="80" r="24" fill="#b5452b"/><path d="M220 82q18-26 36 0z" fill="#d9775a"/>
+      <rect x="16" y="124" width="84" height="56" rx="8" fill="#faf0ea"/><rect x="108" y="124" width="84" height="56" rx="8" fill="#faf0ea"/><rect x="200" y="124" width="84" height="56" rx="8" fill="#faf0ea"/>
+      <rect x="26" y="134" width="50" height="8" rx="4" fill="#b5452b"/><rect x="118" y="134" width="50" height="8" rx="4" fill="#b5452b"/><rect x="210" y="134" width="50" height="8" rx="4" fill="#b5452b"/>
+      <rect x="26" y="150" width="64" height="6" rx="3" fill="#d8c8bf"/><rect x="118" y="150" width="64" height="6" rx="3" fill="#d8c8bf"/><rect x="210" y="150" width="64" height="6" rx="3" fill="#d8c8bf"/>
+    </g>
+  </svg>
+</header>
+
+<style>
+.services{background:var(--red);color:#fff}
+.services .lede{color:#ffe1d6}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.svc{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:24px}
+.svc svg{width:52px;height:52px;margin-bottom:14px}
+.svc h3{font-size:24px;margin-bottom:8px}
+.svc p{margin:0;color:#ffe9e1;font-size:16px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+</style>
+<section class="services band" id="services">
+  <div class="wrap">
+    <h2>What we build</h2>
+    <p class="lede">Every site is written, designed and coded for your business. No templates with someone else's photos.</p>
+    <div class="grid3">
+      <div class="svc"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="8" width="44" height="36" rx="6" fill="#fff"/><rect x="10" y="16" width="24" height="5" rx="2" fill="#b5452b"/><rect x="10" y="25" width="16" height="7" rx="3.5" fill="#f0a91c"/></svg><h3>Landing page</h3><p>One focused page for an offer, a new shop or an ad campaign, with a clear button to call, book or message you.</p></div>
+      <div class="svc"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="6" width="44" height="40" rx="6" fill="#fff"/><rect x="10" y="12" width="32" height="10" rx="3" fill="#1f5a44"/><rect x="10" y="26" width="9" height="14" rx="2" fill="#f0a91c"/><rect x="21.5" y="26" width="9" height="14" rx="2" fill="#f0a91c"/><rect x="33" y="26" width="9" height="14" rx="2" fill="#f0a91c"/></svg><h3>Business website</h3><p>Menu or services, prices, opening hours, location, a booking form and a WhatsApp button, all in one site.</p></div>
+      <div class="svc"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="#fff"/><path d="M16 27l7 7 13-15" stroke="#1f5a44" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Website redesign</h3><p>Your old site looks dated or breaks on phones? We rebuild it with your content, faster and cleaner.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:34px;position:relative}
+.step{padding:0 18px 0 0}
+.step .dot{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--cedar);color:#fff;font:800 20px Archivo,sans-serif;position:relative;z-index:1}
+.step .bar{height:4px;background:var(--line);margin:-26px 0 30px 48px}
+.step:last-child .bar{background:transparent}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{margin:0;color:var(--soft);font-size:16px}
+@media(max-width:760px){.steps{grid-template-columns:1fr;gap:22px}.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 16px}.step .bar{display:none}.step h3{align-self:center}.step p{grid-column:2}}
+</style>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lede">Everything happens on WhatsApp or email. No meetings needed.</p>
+    <div class="steps">
+      <div class="step"><span class="dot">1</span><div class="bar"></div><h3>Send your details</h3><p>Business name, logo, photos, services and prices.</p></div>
+      <div class="step"><span class="dot">2</span><div class="bar"></div><h3>Get your design</h3><p>A first version to see on your phone in 2 to 3 days.</p></div>
+      <div class="step"><span class="dot">3</span><div class="bar"></div><h3>Ask for changes</h3><p>Two rounds of edits until you are happy with it.</p></div>
+      <div class="step"><span class="dot">4</span><div class="bar"></div><h3>Go live</h3><p>We put it online on your domain and show you how it works.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.work{background:var(--panel)}
+.proj{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:30px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.shot{width:100%;aspect-ratio:16/10;border-radius:14px;display:block}
+.proj h3{font-size:30px;margin-bottom:8px}
+.proj p{color:var(--soft);margin:0 0 16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chips span{font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.next{margin-top:18px;color:var(--soft);font-size:15px}
+@media(max-width:760px){.proj{grid-template-columns:1fr}}
+</style>
+<section class="work band" id="work">
+  <div class="wrap">
+    <h2>Recent work</h2>
+    <div class="proj">
+      <svg class="shot" viewBox="0 0 480 300" role="img" aria-label="Preview of the Dar Zitoun restaurant website">
+        <rect width="480" height="300" fill="#0f4c3a"/>
+        <rect width="480" height="34" fill="#0b3a2c"/><circle cx="22" cy="17" r="8" fill="#f2a516"/><rect x="36" y="11" width="80" height="12" rx="4" fill="#fff"/><rect x="390" y="9" width="76" height="16" rx="8" fill="#f2a516"/>
+        <rect x="28" y="70" width="200" height="22" rx="4" fill="#fff"/><rect x="28" y="98" width="170" height="22" rx="4" fill="#fff"/><rect x="28" y="134" width="190" height="8" rx="4" fill="#9fc4b4"/><rect x="28" y="148" width="160" height="8" rx="4" fill="#9fc4b4"/>
+        <rect x="28" y="172" width="86" height="26" rx="13" fill="#f2a516"/><rect x="122" y="172" width="86" height="26" rx="13" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M276 300V150c0-56 40-96 84-96s84 40 84 96v150z" fill="#ffd27a"/>
+        <path d="M276 240h168v60H276z" fill="#0b3a2c"/>
+        <path d="M312 238c4-56 30-90 48-98 18 8 44 42 48 98z" fill="#b8432a"/><ellipse cx="360" cy="244" rx="62" ry="12" fill="#c9553a"/>
+      </svg>
+      <div>
+        <h3>Dar Zitoun</h3>
+        <p>A full website for a Moroccan restaurant: menu with tabs and prices, opening hours that highlight today, location and a table booking form.</p>
+        <div class="chips"><span>Restaurant</span><span>Booking form</span><span>Mobile-first</span></div>
+        <a class="btn line" href="https://claude.ai/artifact/5PhXwH3qib1QaCQFcihVLt">View the live demo</a>
+      </div>
+    </div>
+    <p class="next">Concept project for a fictional restaurant. More sample sites for barbers and trainers are on the way.</p>
+  </div>
+</section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px;align-items:stretch}
+.plan{border:1.5px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column}
+.plan.pick{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.plan .badge{align-self:start;background:var(--gold);color:#241603;font-weight:600;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.plan h3{font-size:22px}
+.price{font:800 44px/1 Archivo,sans-serif;margin:14px 0 4px;white-space:nowrap}
+.price small{font:500 16px Outfit,sans-serif;color:var(--soft)}
+.plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:9px;flex:1}
+.plan li{padding-left:28px;position:relative;font-size:16px}
+.plan li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--cedar);-webkit-mask:radial-gradient(circle,#000 99%,transparent);}
+.plan li::after{content:"";position:absolute;left:5px;top:9px;width:6px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+.plan .btn{width:100%}
+.note{margin-top:16px;color:var(--soft);font-size:15px}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+</style>
+<section class="band" id="pricing">
+  <div class="wrap">
+    <h2>Simple, fixed prices</h2>
+    <p class="lede">Half to start, half when you approve the finished site. Prices in US dollars.</p>
+    <div class="plans">
+      <div class="plan"><h3>Landing page</h3><div class="price">$299</div><small style="color:var(--soft)">one page</small>
+        <ul><li>One page, up to 6 sections</li><li>Written copy in English</li><li>WhatsApp, call or booking button</li><li>Ready in 3 to 5 days</li><li>2 rounds of changes</li></ul>
+        <a class="btn line wa-link" href="#contact">Start this one</a></div>
+      <div class="plan pick"><span class="badge">Most chosen</span><h3>Business website</h3><div class="price">$599</div><small style="color:var(--soft)">up to 5 sections or pages</small>
+        <ul><li>Menu or services with prices</li><li>Opening hours and map link</li><li>Booking or contact form</li><li>Basic Google setup (title, description)</li><li>Ready in 5 to 7 days</li></ul>
+        <a class="btn wa wa-link" href="#contact"><svg><use href="#wa"/></svg>Start this one</a></div>
+      <div class="plan"><h3>Monthly care</h3><div class="price">$49<small> / month</small></div><small style="color:var(--soft)">after launch</small>
+        <ul><li>Update prices, menus and photos</li><li>Up to 1 hour of changes a month</li><li>Reply within 24 hours</li><li>Cancel any time</li></ul>
+        <a class="btn line wa-link" href="#contact">Ask about it</a></div>
+    </div>
+    <p class="note">Domain name and hosting are paid by you directly, usually about $10 to $20 a year for the domain. We set it all up for you.</p>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--panel)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px)}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:14px;min-height:44px}
+summary::after{content:"+";font:800 24px/1 Archivo,sans-serif;color:var(--red)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--soft)}
+@media(max-width:760px){.faq .wrap{grid-template-columns:1fr}}
+</style>
+<section class="faq band" id="faq">
+  <div class="wrap">
+    <div><h2>Questions owners ask</h2><p class="lede">Something else on your mind? Send us a message.</p></div>
+    <div>
+      <details open><summary>Where are you based?</summary><p>We are a small studio in Morocco working with businesses in the US, Canada, the UK and Europe. We reply in English or French.</p></details>
+      <details><summary>What do I need to send you?</summary><p>Your business name, logo if you have one, a few photos, your services or menu with prices, opening hours and how customers should contact you.</p></details>
+      <details><summary>How do I pay?</summary><p>By a secure online payment or a freelance platform such as Fiverr if you prefer. 50% to start and 50% when you approve the site.</p></details>
+      <details><summary>Will it work on phones?</summary><p>Yes. Every site is designed for phones first, then tablets and computers.</p></details>
+      <details><summary>Can I change things later?</summary><p>Yes. Two rounds of changes are included, and the monthly care plan covers updates after launch.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--cedar);color:#fff;position:relative;overflow:hidden}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.contact .lede{color:#d6ece2}
+.box{background:#fff;color:#1b1412;border-radius:20px;padding:24px;display:grid;gap:14px}
+.box .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ecdfd8;padding-bottom:12px}
+.box .row:last-of-type{border:0}
+.box span{color:#5d514c}
+.box b{overflow-wrap:anywhere}
+.copy{min-height:44px;border-radius:10px;border:1.5px solid #ecdfd8;background:#faf5f2;font:600 15px Outfit,sans-serif;cursor:pointer;color:#1b1412}
+@media(max-width:760px){.contact .wrap{grid-template-columns:1fr}}
+</style>
+<section class="contact band" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Tell us about your business</h2>
+      <p class="lede">Send a WhatsApp message with your business name and what you need. We reply within a few hours with a plan and a fixed price.</p>
+      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn wa" id="waMain" href="https://wa.me/212767800627?text=Hi%20Brital%20Atlas%20Studio%2C%20I%20would%20like%20a%20website%20for%20my%20business."><svg><use href="#wa"/></svg>Message us on WhatsApp</a></div>
+    </div>
+    <div class="box">
+      <div class="row"><span>WhatsApp</span><b>+212 767 800 627</b></div>
+      <div class="row"><span>Email</span><b>houcinebrital87@gmail.com</b></div>
+      <div class="row"><span>Hours</span><b>Mon–Sat, 9 am – 9 pm GMT</b></div>
+      <button class="copy" id="cp" type="button">Copy email address</button>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:#13100e;color:#c8bcb5;padding:30px max(5vw,16px)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px}
+footer b{color:#fff;font-family:Archivo,sans-serif}
+</style>
+<footer>
+  <div class="wrap">
+    <div><b>Brital Atlas Studio</b><br>Websites for small businesses · Made in Morocco</div>
+    <div>© <span id="yr"></span> Houcine Brital</div>
+  </div>
+</footer>
+
+<script>
+{
+const wa=document.getElementById("waMain").href;
+document.querySelectorAll(".wa-link").forEach(a=>{a.href=wa;});
+document.getElementById("yr").textContent=new Date().getFullYear();
+const cp=document.getElementById("cp");
+cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("houcinebrital87@gmail.com");cp.textContent="Copied";}catch(e){cp.textContent="houcinebrital87@gmail.com";}setTimeout(()=>{cp.textContent="Copy email address";},2500);});
+}
+</script>
+</body>
+</html>
