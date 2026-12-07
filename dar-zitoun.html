@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dar Zitoun Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, confident neighbourhood restaurant site
+   IDEA a Moroccan riad doorway: zellige tile, carved arch, a tagine on the table
+   PICTURE illustrated arch framing a steaming clay tagine on zellige
+   COLOUR zellige green ground, white, saffron accent, clay red support
+   TYPE Rozha One display + Work Sans text
+   LAYOUT laptop: title band left over green, arch scene right; phone: title, scene, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#14201c,#eef2ef);--soft:light-dark(#4b5a54,#b5c2bc);--green:light-dark(#0f4c3a,#0b3a2c);--green2:light-dark(#156a51,#12553f);--saffron:#f2a516;--clay:light-dark(#b8432a,#d55a3f);--panel:light-dark(#f3f7f5,#13231e);--line:light-dark(#d9e3df,#25392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px)}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font:600 16px "Work Sans",sans-serif}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.btn.gold{background:var(--saffron);color:#1d1404}
+.btn.gold:hover{background:#ffb931}
+.btn.ghost{border-color:currentColor;color:inherit;background:transparent}
+.sample{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:var(--green);color:#fff;padding:0 max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:"Rozha One",serif;font-size:26px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{background:rgba(255,255,255,.12)}
+.links .btn{min-height:42px;padding:0 18px;margin-left:6px}
+@media(max-width:700px){.links a:not(.btn){display:none}}
+</style>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 8 9-2-2 9 8 5-8 5 2 9-9-2-5 8-5-8-9 2 2-9-8-5 8-5-2-9 9 2z" fill="#f2a516"/><circle cx="20" cy="22" r="6" fill="#0f4c3a"/></svg>Dar Zitoun</a>
+    <div class="links">
+      <a href="#menu">Menu</a><a href="#story">Our story</a><a href="#visit">Visit</a>
+      <a class="btn gold" href="#book">Book a table</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+.hero{background:var(--green);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(46px,7vw,84px);margin-bottom:18px}
+.hero p.lead{font-size:18px;max-width:30em;color:#d7e8e0;margin:0 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,.2)}
+.facts b{display:block;font-family:"Rozha One",serif;font-weight:400;font-size:28px;color:var(--saffron);line-height:1.1}
+.facts span{font-size:14px;color:#cfe2d9}
+.scene{aspect-ratio:1/1.02;width:100%}
+.steam path{animation:rise 4s ease-in-out infinite;transform-origin:center bottom}
+.steam path:nth-child(2){animation-delay:1.2s}.steam path:nth-child(3){animation-delay:2.4s}
+@keyframes rise{0%{opacity:0;transform:translateY(14px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-22px)}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.scene{max-width:460px;margin:0 auto;order:2}.hero .copy{display:contents}.hero h1{order:0}.hero p.lead{order:1}.hero .cta{order:3}.hero .facts{order:4}}
+</style>
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Slow-cooked Morocco, right on Elm Street</h1>
+      <p class="lead">Tagines that simmer for hours, couscous steamed three times, and mint tea poured from a height. A family kitchen with recipes from Fes and Marrakech.</p>
+      <div class="cta"><a class="btn gold" href="#book">Book a table</a><a class="btn ghost" href="#menu">See the menu</a></div>
+      <div class="facts">
+        <div><b>3 hrs</b><span>our lamb tagine simmers</span></div>
+        <div><b>Tue–Sun</b><span>dinner from 5 pm</span></div>
+        <div><b>Takeaway</b><span>call ahead, ready in 25 min</span></div>
+      </div>
+    </div>
+    <svg class="scene" viewBox="0 0 500 510" role="img" aria-label="A carved Moroccan arch framing a steaming clay tagine on a tiled table">
+      <defs>
+        <pattern id="zl" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" fill="#0b3a2c"/>
+          <path d="M20 4l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1z" fill="#156a51"/>
+          <circle cx="20" cy="21" r="3.5" fill="#f2a516"/>
+          <circle cx="0" cy="0" r="4" fill="#e9f1ed"/><circle cx="40" cy="0" r="4" fill="#e9f1ed"/><circle cx="0" cy="40" r="4" fill="#e9f1ed"/><circle cx="40" cy="40" r="4" fill="#e9f1ed"/>
+        </pattern>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
+        <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8603f"/><stop offset=".55" stop-color="#b8432a"/><stop offset="1" stop-color="#7e2a18"/></linearGradient>
+        <linearGradient id="base" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9553a"/><stop offset="1" stop-color="#6e2414"/></linearGradient>
+        <clipPath id="arch"><path d="M90 510V230C90 120 160 40 250 40s160 80 160 190v280z"/></clipPath>
+      </defs>
+      <path d="M50 510V225C50 95 140 0 250 0s200 95 200 225v285z" fill="#e9f1ed"/>
+      <path d="M70 510V228C70 108 150 20 250 20s180 88 180 208v282z" fill="#f2a516"/>
+      <g clip-path="url(#arch)">
+        <rect x="80" y="30" width="340" height="480" fill="url(#sky)"/>
+        <circle cx="330" cy="150" r="40" fill="#fff1c9"/>
+        <path d="M80 300q60-40 120-10t120-20 100 20v220H80z" fill="#e07a3a" opacity=".6"/>
+        <path d="M100 330h40v-70l20-22 20 22v70h40v-40h50v40h40v-60l25-25 25 25v240H100z" fill="#b8432a" opacity=".55"/>
+        <rect x="80" y="380" width="340" height="140" fill="url(#zl)"/>
+        <ellipse cx="250" cy="455" rx="140" ry="20" fill="#062a1f" opacity=".55"/>
+        <ellipse cx="250" cy="432" rx="132" ry="26" fill="url(#base)"/>
+        <ellipse cx="250" cy="424" rx="118" ry="18" fill="#e7794f"/>
+        <path d="M152 418c8-110 60-180 98-196 38 16 90 86 98 196z" fill="url(#lid)"/>
+        <path d="M178 400c10-90 46-150 72-166-14 30-36 90-40 166z" fill="#e98a5d" opacity=".55"/>
+        <path d="M168 380h164M182 330h136M200 282h100" stroke="#f2a516" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+        <circle cx="250" cy="214" r="13" fill="#7e2a18"/><circle cx="246" cy="210" r="4" fill="#e98a5d"/>
+        <g class="steam" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9">
+          <path d="M226 190c-14-18 12-28-2-48"/><path d="M252 180c-14-18 12-28-2-48"/><path d="M278 190c-14-18 12-28-2-48"/>
+        </g>
+        <g fill="#0f4c3a"><ellipse cx="380" cy="440" rx="18" ry="8"/><ellipse cx="398" cy="430" rx="14" ry="7"/></g>
+        <circle cx="122" cy="438" r="14" fill="#f2a516"/><circle cx="118" cy="434" r="4" fill="#fff3cf"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.menu{background:var(--bg)}
+.menu .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.menu .head p{margin:8px 0 0;color:var(--soft);max-width:34em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Work Sans",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.dishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.dish h3{font-size:22px}
+.dish .p{font-weight:600;white-space:nowrap;color:var(--clay);font-size:18px}
+.dish p{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+.tag{display:inline-block;font:600 12px "Work Sans",sans-serif;background:var(--saffron);color:#1d1404;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+@media(max-width:700px){.dishes{grid-template-columns:1fr}}
+</style>
+<section class="menu band" id="menu">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>The menu</h2><p>Everything is cooked to order. Vegetarian dishes are marked, and most plates can be made without gluten.</p></div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+    </div>
+    <div class="dishes" id="dishes" role="tabpanel"></div>
+    <p class="sample">Sample menu and prices for this demo website.</p>
+  </div>
+</section>
+
+<style>
+.story{background:var(--clay);color:#fff}
+.story .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.story p{font-size:17px;margin:16px 0 0;max-width:36em}
+.tea{width:100%;aspect-ratio:4/3}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.steps div{background:rgba(255,255,255,.12);border-radius:14px;padding:16px}
+.steps b{display:block;font-family:"Rozha One",serif;font-weight:400;font-size:22px;color:#ffd98a}
+.steps span{font-size:15px}
+@media(max-width:760px){.story .wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+</style>
+<section class="story band" id="story">
+  <div class="wrap">
+    <svg class="tea" viewBox="0 0 400 300" role="img" aria-label="A silver teapot pouring mint tea into a glass">
+      <ellipse cx="200" cy="272" rx="170" ry="16" fill="#7e2a18" opacity=".5"/>
+      <path d="M40 262h320" stroke="#f2a516" stroke-width="6" stroke-linecap="round"/>
+      <path d="M100 250c-20-60 0-110 60-120h40c60 10 80 60 60 120z" fill="#d9dee0"/>
+      <path d="M110 245c-14-50 2-96 52-106" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M240 250c20-40 6-90-40-110" fill="#9aa3a7" opacity=".5"/>
+      <path d="M150 130l10-40h40l10 40z" fill="#c4cacd"/><circle cx="180" cy="80" r="12" fill="#f2a516"/>
+      <path d="M255 170c40-10 60-40 78-70" stroke="#c4cacd" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M333 100c4 40 2 80-4 118" stroke="#e6b64a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M300 262l8-60h44l8 60z" fill="#fff" opacity=".35"/>
+      <path d="M304 262l6-38h40l6 38z" fill="#e6b64a"/>
+      <path d="M318 222c4-14 14-18 22-18" stroke="#2f8a3e" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M92 175c-30 0-36 50 0 60" stroke="#c4cacd" stroke-width="12" fill="none"/>
+    </svg>
+    <div>
+      <h2>Fatima's recipes, our grandmother's pots</h2>
+      <p>Dar Zitoun means "house of the olive tree". We opened in 2019 to cook the food we grew up eating on Fridays: slow, generous and shared from the middle of the table.</p>
+      <p>Our spices are blended in-house each week, and the bread is baked every afternoon.</p>
+      <div class="steps">
+        <div><b>Blend</b><span>ras el hanout ground fresh each Monday</span></div>
+        <div><b>Simmer</b><span>tagines cooked low for up to three hours</span></div>
+        <div><b>Pour</b><span>mint tea served sweet, from a height</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.visit .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card h3{font-size:24px;margin-bottom:12px}
+.hours{width:100%;border-collapse:collapse}
+.hours td{padding:6px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr.today td{font-weight:600;color:var(--clay)}
+.visit h2{grid-column:1/-1;margin-bottom:4px}
+.card p{margin:0 0 8px}
+@media(max-width:860px){.visit .wrap{grid-template-columns:1fr}}
+</style>
+<section class="visit band" id="visit">
+  <div class="wrap">
+    <h2>Come and eat with us</h2>
+    <div class="card"><h3>Opening hours</h3><table class="hours" id="hours"></table></div>
+    <div class="card"><h3>Find us</h3><p>214 Elm Street<br>Austin, TX 78701</p><p>Street parking after 6 pm, and the 7 bus stops at the corner.</p><a class="btn ghost" href="https://www.google.com/maps/search/214+Elm+Street+Austin+TX">Open in Maps</a></div>
+    <div class="card"><h3>Call or write</h3><p>Phone: <b>(512) 555-0148</b></p><p>Email: <b>hello@darzitoun.example</b></p><p>Private dinners for 10 to 30 guests on Mondays.</p></div>
+  </div>
+</section>
+
+<style>
+.book{background:var(--green);color:#fff}
+.book .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.book p{color:#d7e8e0;font-size:17px}
+form{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input,select,textarea{font:16px "Work Sans",sans-serif;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.ok{grid-column:1/-1;background:#e7f4ec;color:#0f4c3a;border-radius:12px;padding:14px 16px;font-weight:500}
+:root[data-theme=dark] .ok{background:#163a2c;color:#cdeedd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ok{background:#163a2c;color:#cdeedd}}
+.err{color:var(--clay);font-size:14px;grid-column:1/-1;margin:0}
+@media(max-width:760px){.book .wrap{grid-template-columns:1fr}}
+@media(max-width:480px){form{grid-template-columns:1fr}}
+</style>
+<section class="book band" id="book">
+  <div class="wrap">
+    <div><h2>Book a table</h2><p>Tell us when you would like to come and we will confirm by phone or email within the hour. For groups of more than 8, please call.</p></div>
+    <form id="f" novalidate>
+      <label>Name<input id="nm" autocomplete="name" required></label>
+      <label>Phone<input id="ph" type="tel" autocomplete="tel" required></label>
+      <label>Date<input id="dt" type="date" required></label>
+      <label>Time<select id="tm"></select></label>
+      <label>Guests<select id="gs"></select></label>
+      <label>Occasion<select id="oc"><option>None</option><option>Birthday</option><option>Anniversary</option><option>Business dinner</option></select></label>
+      <label class="full">Notes (allergies, high chair, terrace)<textarea id="nt"></textarea></label>
+      <p class="err" id="er" hidden></p>
+      <button class="btn gold full" type="submit">Request my table</button>
+      <div class="ok" id="ok" hidden></div>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:#08261d;color:#cfe2d9;padding:32px max(5vw,16px)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+footer b{font-family:"Rozha One",serif;font-weight:400;font-size:22px;color:#fff}
+</style>
+<footer>
+  <div class="wrap">
+    <div><b>Dar Zitoun</b><br>Moroccan kitchen · 214 Elm Street, Austin</div>
+    <div>(512) 555-0148 · hello@darzitoun.example<br>Demo website: the restaurant, address and contacts are fictional.</div>
+  </div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const menu={
+ "Starters":[["Harira","Tomato, lentil and chickpea soup with lemon and dates",7,1],["Zaalouk","Smoky aubergine and tomato dip with warm khobz bread",8,1],["Briouat trio","Crisp pastry triangles: beef, chicken and spiced cheese",11,0],["Moroccan salads","Seven small salads for the table to share",14,1]],
+ "Tagines":[["Lamb with prunes","Lamb shoulder, prunes, toasted almonds and sesame",26,0],["Chicken with lemon","Preserved lemon, green olives and saffron",22,0],["Kefta and eggs","Spiced meatballs in tomato sauce, eggs baked on top",20,0],["Seven vegetables","Carrot, squash, turnip and chickpeas with ras el hanout",18,1]],
+ "Couscous & grills":[["Friday couscous","Steamed three times, with beef and seven vegetables",24,0],["Couscous tfaya","Caramelised onion, raisins and cinnamon over chicken",23,0],["Mechoui","Slow-roasted lamb with cumin salt, for two",48,0],["Chicken pastilla","Flaky pie of chicken, almond and cinnamon sugar",21,0]],
+ "Sweets & tea":[["Mint tea","Green tea and fresh mint, a pot for two",6,1],["Chebakia","Honey sesame cookies, the Ramadan favourite",7,1],["Orange and cinnamon","Sliced oranges, orange blossom water, cinnamon",7,1],["Almond milk with dates","Cold, blended to order",6,1]]
+};
+const cats=Object.keys(menu);
+const tabs=document.getElementById("tabs"),dishes=document.getElementById("dishes");
+let cur=cats[1];
+const show=c=>{cur=c;
+ tabs.innerHTML=cats.map(k=>`<button role="tab" type="button" aria-selected="${k===cur}" data-c="${esc(k)}">${esc(k)}</button>`).join("");
+ dishes.innerHTML=menu[c].map(([n,d,p,v])=>`<div class="dish"><h3>${esc(n)}${v?'<span class="tag">Veg</span>':""}</h3><span class="p">$${p}</span><p>${esc(d)}</p></div>`).join("");};
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.c);});
+tabs.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=cats.indexOf(cur),n=(i+(e.key==="ArrowRight"?1:cats.length-1))%cats.length;show(cats[n]);tabs.querySelectorAll("button")[n].focus();});
+show(cur);
+
+const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const hrs={0:"5 pm – 9 pm",1:"Closed",2:"5 pm – 10 pm",3:"5 pm – 10 pm",4:"5 pm – 10 pm",5:"5 pm – 11 pm",6:"12 pm – 11 pm"};
+const today=new Date().getDay();
+document.getElementById("hours").innerHTML=[1,2,3,4,5,6,0].map(d=>`<tr class="${d===today?"today":""}"><td>${days[d]}${d===today?" (today)":""}</td><td>${hrs[d]}</td></tr>`).join("");
+
+const tm=document.getElementById("tm"),gs=document.getElementById("gs"),dt=document.getElementById("dt");
+const times=[];for(let h=17;h<=21;h++)for(const m of ["00","30"])times.push(`${h-12}:${m} pm`);
+tm.innerHTML=times.map(t=>`<option${t==="7:00 pm"?" selected":""}>${t}</option>`).join("");
+gs.innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option${n===2?" selected":""}>${n} ${n===1?"guest":"guests"}</option>`).join("");
+const d=new Date(),pad=n=>String(n).padStart(2,"0");
+dt.min=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+const f=document.getElementById("f"),ok=document.getElementById("ok"),er=document.getElementById("er");
+f.addEventListener("submit",e=>{e.preventDefault();ok.hidden=true;
+ const nm=document.getElementById("nm").value.trim(),ph=document.getElementById("ph").value.trim(),dv=dt.value;
+ if(!nm||!ph||!dv){er.textContent="Please add your name, phone and a date.";er.hidden=false;return;}
+ const day=new Date(dv+"T12:00").getDay();
+ if(day===1){er.textContent="We are closed on Mondays. Please pick another day.";er.hidden=false;return;}
+ er.hidden=true;
+ const nice=new Date(dv+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+ ok.textContent=`Thank you, ${nm}. Your request for ${gs.value} on ${nice} at ${tm.value} is noted. On the live site, this form would send to the restaurant, who confirm by phone. (Demo: nothing is sent.)`;
+ ok.hidden=false;});
+}
+</script>
+</body>
+</html>
