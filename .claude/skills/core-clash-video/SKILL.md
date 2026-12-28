@@ -1,6 +1,6 @@
 ---
 name: core-clash-video
-description: Make original "auto-battle simulation" videos (two teams, shields that break tile by tile, pegboard that picks weapons, drones, finale and winner) as MP4 with synth music and sound effects. Use for battle simulation / satisfying game videos / "who will win" shorts. Arabic triggers - فيديو معركة، محاكاة، من سيفوز، معركة الأنوية.
+description: Make original "auto-battle simulation" videos (two teams, shields that break tile by tile, pegboard that picks weapons, drones, finale and winner) and vertical marble races with eliminations, as MP4 with synth music and sound effects. Use for battle simulation / satisfying game videos / "who will win" shorts. Arabic triggers - فيديو معركة، محاكاة، من سيفوز، معركة الأنوية، سباق الكرات.
 ---
 
 # Core Clash video
@@ -23,6 +23,12 @@ description: Make original "auto-battle simulation" videos (two teams, shields t
 5. Check the file (duration, frames), deliver it, and ask the user to listen once.
 
 Rendering takes about 1.5 minutes per minute of video (4 cores, 720p). Run long videos in the background.
+
+## Marble race (second format)
+`python3 scripts/race.py --seed 3 -o race.mp4 --duration 60` (always vertical 720x1280). Eight marbles, random stages, last place removed on a timer, first of the final two over the line wins.
+- Preview first: `--stills 1,15,30,45,58`. `--hook` changes the opening text.
+- The level length is chosen so the race lasts close to `--duration`; the script prints the real length, winner and stages.
+- One episode per seed. For a series, also add new stage types (`b_<name>` method, plus `KINDS` and `ACC`) so episodes do not look repeated.
 
 ## Rules
 - Style and genre only. Do not copy another creator's arena, characters, logo, names or music.
