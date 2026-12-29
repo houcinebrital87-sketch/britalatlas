@@ -1,0 +1,14 @@
+{
+  "players": [
+    {"flag": "morocco", "color": "#2ee67a"},
+    {"flag": "france",  "color": "#4a8cff"},
+    {"flag": "spain",   "color": "#ffc93c"}
+  ],
+  "outro_title": "اسم صفحتك هنا",
+  "outro_logo": null,
+  "winner": 0,
+  "min_s": 40,
+  "max_s": 55,
+  "seed": 1,
+  "out": "battle.mp4"
+}
