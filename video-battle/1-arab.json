@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/eg.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/sa.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/iq.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/jo.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: EGYPT",
+ "winner": 0,
+ "seed": 1000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "1-arab.mp4"
+}

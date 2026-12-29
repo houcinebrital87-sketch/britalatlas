@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/sn.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/ng.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/gh.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/za.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: GHANA",
+ "winner": 2,
+ "seed": 5000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "5-africa.mp4"
+}

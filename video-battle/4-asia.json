@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/jp.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/kr.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/cn.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/in.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: JAPAN",
+ "winner": 0,
+ "seed": 4000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "4-asia.mp4"
+}

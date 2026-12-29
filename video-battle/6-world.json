@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/tr.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/gb.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/qa.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/se.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: QATAR",
+ "winner": 2,
+ "seed": 6000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "6-world.mp4"
+}

@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/de.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/it.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/nl.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/pt.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: PORTUGAL",
+ "winner": 3,
+ "seed": 2000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "2-europe.mp4"
+}

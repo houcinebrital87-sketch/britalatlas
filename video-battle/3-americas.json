@@ -1,0 +1,26 @@
+{
+ "players": [
+  {
+   "flag": "flags/br.png",
+   "color": "#2ee67a"
+  },
+  {
+   "flag": "flags/ar.png",
+   "color": "#4a8cff"
+  },
+  {
+   "flag": "flags/mx.png",
+   "color": "#ffc93c"
+  },
+  {
+   "flag": "flags/ca.png",
+   "color": "#ff4d8d"
+  }
+ ],
+ "outro_title": "WINNER: ARGENTINA",
+ "winner": 1,
+ "seed": 3000,
+ "min_s": 40,
+ "max_s": 53,
+ "out": "3-americas.mp4"
+}
