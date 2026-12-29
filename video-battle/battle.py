@@ -101,6 +101,32 @@ def flag(name, S=384):
         d.rectangle((0, 0, S//3, S), "#0055a4"); d.rectangle((2*S//3, 0, S, S), "#ef4135")
     elif name == "spain":
         d.rectangle((0, 0, S, S), "#aa151b"); d.rectangle((0, S//4, S, 3*S//4), "#f1bf00")
+    elif name in ("algeria", "tunisia"):
+        k = S/2
+        if name == "algeria":
+            d.rectangle((0, 0, S//2, S), "#006233")
+            d.ellipse((k-.27*S, k-.27*S, k+.27*S, k+.27*S), fill="#d21034")     # crescent
+            d.ellipse((k-.13*S, k-.21*S, k+.29*S, k+.21*S), fill="white")
+            px, py, sr, ink = k+.09*S, k, .13*S, "#d21034"
+            left = im.crop((0, 0, S//2, S)); m = np.array(left)
+            m[(m == 255).all(axis=2)] = (0, 98, 51); im.paste(Image.fromarray(m), (0, 0)); d = ImageDraw.Draw(im)
+        else:
+            d.rectangle((0, 0, S, S), "#e70013")
+            d.ellipse((k-.29*S, k-.29*S, k+.29*S, k+.29*S), fill="white")
+            d.ellipse((k-.21*S, k-.21*S, k+.21*S, k+.21*S), fill="#e70013")
+            d.ellipse((k-.10*S, k-.17*S, k+.24*S, k+.17*S), fill="white")
+            px, py, sr, ink = k+.05*S, k, .11*S, "#e70013"
+        d.polygon([(px+(sr if i % 2 == 0 else sr*.4)*math.cos(math.pi+i*math.pi/5),
+                    py+(sr if i % 2 == 0 else sr*.4)*math.sin(math.pi+i*math.pi/5)) for i in range(10)], fill=ink)
+    elif name == "usa":
+        for i in range(13): d.rectangle((0, i*S/13, S, (i+1)*S/13), "#b22234" if i % 2 == 0 else "white")
+        d.rectangle((0, 0, S*.56, S*7/13), "#3c3b6e")
+        for row in range(5):
+            for col in range(6):
+                x, y = S*(.14+col*.075), S*(.10+row*.095)
+                d.ellipse((x-S*.014, y-S*.014, x+S*.014, y+S*.014), fill="white")
+    elif name == "russia":
+        d.rectangle((0, S//3, S, 2*S//3), "#0039a6"); d.rectangle((0, 2*S//3, S, S), "#d52b1e")
     else: sys.exit(f"unknown flag: {name}")
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
@@ -198,7 +224,7 @@ def render(frames, events, winner, end, out):
             for i, (p, L, alive, dead) in enumerate(state):
                 if f > end and i == winner: continue
                 if alive: paste(img, balls[i], *p)
-                elif min(f, end)-dead < 18: paste(img, balls[i], *p, alpha=1-(min(f, end)-dead)/18)
+                elif f-dead < 18: paste(img, balls[i], *p, alpha=1-(f-dead)/18)
             if f > end:                                   # winner reveal
                 t = (f-end)/WIN; e = 1-(1-min(t*2.2, 1))**3
                 p = state[winner][0]*(1-e) + np.array([CX, CY])*e

@@ -1,0 +1,14 @@
+{
+  "players": [
+    {"flag": "morocco", "color": "#ff4d5e"},
+    {"flag": "algeria", "color": "#2ee67a"},
+    {"flag": "tunisia", "color": "#ffc93c"},
+    {"flag": "usa",     "color": "#4a8cff"},
+    {"flag": "russia",  "color": "#f0f0ff"}
+  ],
+  "outro_title": "الفائز: الجزائر",
+  "winner": 1,
+  "min_s": 40,
+  "max_s": 55,
+  "out": "algeria-wins.mp4"
+}
