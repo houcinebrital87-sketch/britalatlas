@@ -94,14 +94,14 @@ def animal(shapes, progress, colour):
 def cover():
     return Image.open(os.path.join(HERE, "book-cover.jpg")).convert("RGB").crop((0, 150, 900, 870))
 
-# ---------- timeline (seconds): must match the voice-over script ----------
-HOOK = 2.5
-ROUNDS = [  # shapes, start, draw seconds, stop at, answer (None = comments)
-    (RABBIT, 2.5, 4.5, 1.00, "RABBIT!"),
-    (CAT,    10.0, 3.8, 1.00, "CAT!"),
-    (FOX,    16.3, 3.7, 0.56, None),
+# ---------- timeline (seconds), timed to voice.wav ----------
+HOOK = 2.45
+ROUNDS = [  # shapes, start, countdown (3, 2, 1), reveal / question time, stop at, answer (None = comments)
+    (RABBIT, 2.45, (4.77, 5.94, 7.16), 8.10, 0.90, "RABBIT!"),
+    (CAT,    9.50, (12.10, 13.20, 14.18), 15.20, 0.90, "CAT!"),
+    (FOX,   16.60, (), 20.30, 0.56, None),
 ]
-AD, END = 23.0, 31.0
+AD, END = 22.95, 29.4
 ease = lambda x: max(0.0, min(1.0, x))
 
 def scene(t):
@@ -110,10 +110,10 @@ def scene(t):
         text(d, 250, "DRAW 24 ANIMALS", 86, WHITE); text(d, 360, "STEP BY STEP", 86, YELLOW)
         k = .9 + .1*ease(u*3)
         c = cover().resize((int(980*k), int(784*k)), Image.LANCZOS); im.paste(c, ((W-c.width)//2, 860-c.height//2))
-        if u > 1.2: text(d, 1310, "+ Color 60 Flags + Moroccan Zellige", 48, WHITE); text(d, 1385, "129 printable pages (PDF)", 48, WHITE)
-        if u > 2.8:
+        if u > .9: text(d, 1310, "+ Color 60 Flags + Moroccan Zellige", 48, WHITE); text(d, 1385, "129 printable pages (PDF)", 48, WHITE)
+        if t > 25.9:
             d.rounded_rectangle((250, 1455, 830, 1605), 75, fill=YELLOW); text(d, 1530, "ALL 3 FOR $9", 74)
-        if u > 4.3: text(d, 1690 + 10*math.sin(t*7), "LINK IN BIO", 80, WHITE)
+        if t > 27.05: text(d, 1690 + 10*math.sin(t*7), "LINK IN BIO", 80, WHITE)
         return im
     im = Image.new("RGB", (W, H), PAPER); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 440), fill=(24, 20, 44))
@@ -121,28 +121,21 @@ def scene(t):
     cur = 0
     for i, r in enumerate(ROUNDS):
         if t >= r[1]: cur = i
-    shapes, start, dur, stop, answer = ROUNDS[cur]
-    if t < HOOK:                                           # teaser: three question marks
-        for k, x in enumerate((230, 540, 850)):
-            if t > k*.5: text(d, 960, "?", 330, (RED, ORANGE, (40, 110, 220))[k], x=x)
-        text(d, 1300, "3 drawings. Can you get all 3?", 56)
-        return im
-    u = t-start
-    p = ease(u/dur)*stop
-    revealed = answer and u > dur+1.5
-    art = animal(shapes, 1.0 if revealed else p, ease((u-dur-1.5)*3) if revealed else 0)
+    shapes, start, counts, mark, stop, answer = ROUNDS[cur]
+    u = t-start; dur = mark-start
+    revealed = answer and t >= mark
+    art = animal(shapes, 1.0 if revealed else ease(u/dur)*stop, ease((t-mark)*3) if revealed else 0)
     d.rounded_rectangle((BOX[0]-10, BOX[1]-10, BOX[0]+BOX[2]+10, BOX[1]+BOX[2]+10), 40, fill=WHITE, outline=INK, width=8)
     im.paste(art, (BOX[0], BOX[1]))
     d.rounded_rectangle((390, 448, 690, 508), 30, fill=RED); text(d, 478, f"ROUND {cur+1}/3", 38, WHITE)
-    if u > dur:
-        if answer and not revealed:                        # 3 2 1
-            k = 3 - int((u-dur)/.5); frac = ((u-dur) % .5)/.5
-            text(d, 1560, str(max(k, 1)), int(230 - 70*frac), RED)
-        elif answer:
-            text(d, 1560, answer, int(130 + 40*max(0, 1-(u-dur-1.5)*5)), RED, stroke=6, sfill=INK)
-        else:
-            text(d, 1525, "WHAT IS IT?", 120, RED)
-            text(d, 1650 + 8*math.sin(t*8), "COMMENT YOUR GUESS", 66)
+    said = [c for c in counts if t >= c]
+    if revealed:
+        text(d, 1560, answer, int(130 + 40*max(0, 1-(t-mark)*5)), RED, stroke=6, sfill=INK)
+    elif said:
+        text(d, 1560, str(4-len(said)), int(160 + 80*max(0, 1-(t-said[-1])*4)), RED)
+    elif not answer and t >= mark:
+        text(d, 1525, "WHAT IS IT?", 120, RED)
+        text(d, 1650 + 8*math.sin(t*8), "COMMENT YOUR GUESS", 66)
     else:
         text(d, 1560, "What is it?", 72)
         d.rounded_rectangle((190, 1650, 890, 1678), 14, fill=(225, 216, 200))
@@ -161,17 +154,17 @@ def sound(path):
         put(k*.25, note([523, 659, 784, 659, 587, 740, 880, 740][(k//1) % 8], .22, 14), .045)
         if k % 4 == 0: put(k*.25, note([131, 147][(k//16) % 2], .6, 6), .12)
     for k in range(3): put(k*.5, note(600+150*k, .3), .3)
-    for shapes, start, dur, stop, answer in ROUNDS:
-        for t in np.arange(start, start+dur, .16):         # pencil scratching
+    for shapes, start, counts, mark, stop, answer in ROUNDS:
+        for t in np.arange(start, mark, .16):              # pencil scratching
             n = np.convolve(rng.standard_normal(int(.11*sr)), [1, -1], "same")
-            put(t, n*np.hanning(len(n)), .045)
+            put(t, n*np.hanning(len(n)), .035)
+        for c in counts: put(c, note(880, .12, 30), .2)
         if answer:
-            for k in range(3): put(start+dur+k*.5, note(880, .12, 30), .3)
-            for i, f in enumerate((784, 988, 1175)): put(start+dur+1.5+i*.08, note(f, .7, 6), .25)
+            for i, f in enumerate((784, 988, 1175)): put(mark+i*.08, note(f, .7, 6), .2)
         else:
-            for k in range(4): put(start+dur+k*.5, note(300-20*k, .25, 14), .35)
+            for k in range(4): put(mark+k*.5, note(300-20*k, .25, 14), .22)
     for i, f in enumerate((523, 659, 784, 1047)): put(AD+i*.09, note(f, 1.2, 4), .2)
-    put(AD+2.8, note(1319, .6, 6), .25)
+    put(25.9, note(1319, .6, 6), .25)
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.tanh(out)*30000).astype(np.int16).tobytes())
 
