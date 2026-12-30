@@ -1,0 +1,178 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 30, cv = document.getElementById('c'), g = cv.getContext('2d');
+const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+let V, ART = {}, sim, events = [], frame = 0;
+
+function text(s, y, size, color = '#fff', weight = 800) {
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  do { g.font = `${weight} ${size}px A`; size -= 2; } while (g.measureText(s).width > 980);
+  g.lineJoin = 'round'; g.lineWidth = size / 7; g.strokeStyle = '#0a0b30';
+  g.strokeText(s, W / 2, y); g.fillStyle = color; g.fillText(s, W / 2, y);
+}
+function pill(s, y, bg = '#ffdf3a', fg = '#11124a', size = 46) {
+  g.font = `800 ${size}px A`; const w = Math.min(1000, g.measureText(s).width + 90);
+  g.fillStyle = bg; g.beginPath(); g.roundRect((W - w) / 2, y - size, w, size * 2, size); g.fill();
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, W / 2, y + 3, w - 40);
+}
+function bg(a = '#141552', b = '#05061c') {
+  const r = g.createRadialGradient(W / 2, 960, 80, W / 2, 960, 1200); r.addColorStop(0, a); r.addColorStop(1, b);
+  g.fillStyle = r; g.fillRect(0, 0, W, H);
+}
+// A flag page that fills with color from the bottom up, like a brush.
+function coloring(code, p, x, y, w) {
+  const h = w * .75, a = ART[code];
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 26, y - 26, w + 52, h + 52, 24); g.fill();
+  g.drawImage(a.line, x, y, w, h);
+  if (p > 0) {
+    g.save(); g.beginPath(); g.moveTo(x, y + h);
+    const rows = 14;
+    for (let i = 0; i <= rows; i++) {
+      const xx = x + w * i / rows, k = Math.max(0, Math.min(1, p * 1.5 - .5 * i / rows));
+      g.lineTo(xx, y + h - h * k + (k > 0 && k < 1 ? (i % 2 ? -18 : 18) : 0));
+    }
+    g.lineTo(x + w, y + h); g.closePath(); g.clip(); g.drawImage(a.color, x, y, w, h); g.restore();
+  }
+}
+
+// ---- elimination race ----
+function rng(seed) { return () => { seed = (seed * 1831565813 + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function initRace() {
+  const R = 480, cx = 540, cy = 960, n = V.codes.length, rnd = rng(V.seed);
+  const r = Math.min(58, Math.sqrt(.42 * R * R / n));
+  const balls = V.codes.map((code, i) => {
+    const s = document.createElement('canvas'); s.width = s.height = Math.ceil(r * 2);
+    const c = s.getContext('2d'); c.beginPath(); c.arc(r, r, r, 0, 7); c.clip();
+    c.drawImage(ART[code].color, r - r * 4 / 3, 0, r * 8 / 3, r * 2);
+    c.lineWidth = 3; c.strokeStyle = '#fff'; c.beginPath(); c.arc(r, r, r - 1.5, 0, 7); c.stroke();
+    const a = i * 2.39996, d = (R - r - 6) * Math.sqrt((i + .5) / n);
+    return { code, s, x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), vx: (rnd() - .5) * 900, vy: (rnd() - .5) * 900, out: false };
+  });
+  sim = { R, cx, cy, r, balls, rnd, a: 0, left: n, t: 0, winner: null, winAt: null, outs: [] };
+}
+function stepRace() {
+  const S = sim, dt = 1 / FPS / 4;
+  for (let sub = 0; sub < 4; sub++) {
+    S.t += dt; S.a += 1.7 * dt;
+    const late = Math.max(0, S.t - V.len * .45);
+    const gap = Math.min(2.4, .34 + .02 * S.t + late * late * .008) + (S.left < 8 ? .25 : 0);
+    S.gap = gap;
+    for (const b of S.balls) {
+      b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.out) continue;
+      const dx = b.x - S.cx, dy = b.y - S.cy, d = Math.hypot(dx, dy);
+      if (d + S.r > S.R) {
+        const ang = Math.atan2(dy, dx), off = Math.atan2(Math.sin(ang - S.a), Math.cos(ang - S.a));
+        if (Math.abs(off) < gap / 2 && S.left > 1) {
+          if (d > S.R) { b.out = true; S.left--; S.outs.unshift({ code: b.code, t: S.t }); events.push([S.t, 'out']); b.vx *= .7; }
+        } else {
+          const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
+          b.x = S.cx + nx * (S.R - S.r); b.y = S.cy + ny * (S.R - S.r);
+          if (vn > 0) { b.vx -= 1.9 * vn * nx; b.vy -= 1.9 * vn * ny; }
+          // The turning ring keeps the pile moving.
+          const kick = (330 + 500 * S.rnd() + late * 25);
+          b.vx += -ny * kick * .12 - nx * kick * .18 * S.rnd(); b.vy += nx * kick * .12 - ny * kick * .18 * S.rnd();
+          const sp = Math.hypot(b.vx, b.vy); if (sp > 1500) { b.vx *= 1500 / sp; b.vy *= 1500 / sp; }
+        }
+      }
+    }
+    const L = S.balls.filter(b => !b.out), D = S.r * 2;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const p = L[i], q = L[j], dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 >= D * D || !d2) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, o = (D - d) / 2;
+      p.x -= nx * o; p.y -= ny * o; q.x += nx * o; q.y += ny * o;
+      const v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+      if (v < 0) { p.vx += v * nx * .92; p.vy += v * ny * .92; q.vx -= v * nx * .92; q.vy -= v * ny * .92; }
+    }
+    if (S.left === 1 && !S.winner) { S.winner = L.find(b => !b.out).code; S.winAt = S.t; events.push([S.t, 'win']); }
+  }
+}
+function drawRace() {
+  const S = sim; bg();
+  text(V.title, 190, 84, '#ffdf3a'); text(V.sub, 292, 52);
+  pill(`COUNTRIES LEFT  ${S.left}`, 390, '#1c1e8f', '#fff', 36);
+  g.save(); g.strokeStyle = '#4fd8ff'; g.shadowColor = '#4fd8ff'; g.shadowBlur = 30; g.lineWidth = 14; g.lineCap = 'round';
+  g.beginPath(); g.arc(S.cx, S.cy, S.R + 8, S.a + S.gap / 2, S.a - S.gap / 2 + 2 * Math.PI); g.stroke(); g.restore();
+  for (const b of S.balls) if (b.y < H + 60) g.drawImage(b.s, b.x - S.r, b.y - S.r);
+  S.outs.slice(0, 2).forEach((o, i) => { if (S.t - o.t < 1.2) pill(`${V.names[o.code]} is OUT`, 1530 + i * 80, '#3a1030', '#fff', 30); });
+  if (S.t < 4) pill(V.hook, 1530, '#ffdf3a', '#11124a', 46);
+}
+
+// ---- videos ----
+const scenes = {
+  race(t) {
+    if (!sim.winner || sim.t - sim.winAt < 1.6) {
+      stepRace(); drawRace();
+      if (sim.winner) { text(`${V.names[sim.winner]} WINS!`, 960, 96, '#ffdf3a'); g.drawImage(ART[sim.winner].color, 340, 1060, 400, 300); }
+      return false;
+    }
+    if (sim.end === undefined) { sim.end = t; events.push([t, 'paint']); }
+    const k = t - sim.end; bg();
+    if (V.ending === 'color') {
+      text(`${V.names[sim.winner]} WINS!`, 330, 92, '#ffdf3a'); text('Now color your champion', 440, 52);
+      coloring(sim.winner, Math.min(1, k / 2.6), 140, 640, 800);
+      if (k > 2) { pill('Comment  FLAG', 1430, '#ffdf3a', '#11124a', 66); text('and get 5 free coloring pages', 1575, 46); }
+    } else {
+      text(`${V.names[sim.winner]} WINS!`, 560, 96, '#ffdf3a'); g.drawImage(ART[sim.winner].color, 190, 700, 700, 525);
+      pill('Comment your country', 1420, '#ffdf3a', '#11124a', 56); text('Who do you want to win next?', 1550, 46);
+    }
+    return k > 5;
+  },
+  quiz(t) {
+    const n = V.codes.length, each = 6.5;
+    if (t < n * each) {
+      const i = Math.floor(t / each), k = t - i * each, code = V.codes[i];
+      if (V.last !== i) { V.last = i; events.push([t, 'tick'], [t + 1, 'tick'], [t + 2, 'tick'], [t + 3, 'paint']); }
+      bg(); text('Can you color this flag', 250, 70); text('from memory?', 345, 86, '#ffdf3a');
+      pill(`FLAG ${i + 1} OF ${n}`, 470, '#1c1e8f', '#fff', 36);
+      text(V.names[code], 610, 96);
+      coloring(code, Math.max(0, Math.min(1, (k - 3) / 2)), 140, 760, 800);
+      if (k < 3) text(String(3 - Math.floor(k)), 1500, 200, '#ffdf3a'); else text('Did you get it?', 1500, 64);
+      return false;
+    }
+    bg(); text('How many did you get?', 560, 76, '#ffdf3a'); text('Write your score below', 680, 52);
+    coloring(V.codes[0], 1, 240, 800, 600);
+    pill('Comment  FLAG', 1430, '#ffdf3a', '#11124a', 66); text('for 5 free coloring pages', 1575, 46);
+    return t > n * each + 4;
+  },
+  free(t) {
+    const n = V.codes.length, each = 3.2; bg('#3a3fe0', '#1c1e8f');
+    text('5 FREE flags to color', 250, 80, '#ffdf3a'); text('Print. Color. Repeat.', 355, 52);
+    const i = Math.min(n - 1, Math.floor(t / each)), k = t - i * each, code = V.codes[i];
+    if (V.last !== i) { V.last = i; events.push([t + .4, 'paint']); }
+    text(`${i + 1}. ${V.names[code]}`, 560, 72);
+    coloring(code, Math.max(0, Math.min(1, (k - .4) / 2)), 140, 700, 800);
+    pill('Comment  FLAG', 1500, '#ffdf3a', '#11124a', 66); text('and I will send you the 5 pages', 1645, 44);
+    return t > n * each + 1.5;
+  },
+  calendar(t) {
+    bg('#ff7a5c', '#c8321f');
+    const lines = [['A big picture to color', 'for every month'], ['Habit trackers', 'and a year of moods'], ['Goals, birthdays', 'and notes']];
+    text('2027 is still blank.', 230, 84); text('Color it.', 345, 120, '#ffdf3a');
+    const s = 880 * (1 + .04 * Math.sin(t / 2)) * Math.min(1, .75 + t / 2);
+    g.drawImage(ART.cover, 540 - s / 2, 920 - s / 2, s, s);
+    const i = Math.floor((t - 1.5) / 2.8);
+    if (i >= 0 && i < 3) { text(lines[i][0], 1470, 60); text(lines[i][1], 1555, 60); if (V.last !== i) { V.last = i; events.push([t, 'tick']); } }
+    if (t > 9.9) { pill('$6  ·  Link in bio', 1500, '#ffdf3a', '#11124a', 66); text('Printable PDF, Sunday or Monday start', 1645, 40); }
+    return t > 14;
+  },
+};
+
+window.setup = async (v, art, fontCss) => {
+  V = v; const st = document.createElement('style'); st.textContent = fontCss; document.head.append(st);
+  await Promise.all([400, 800].map(w => document.fonts.load(`${w} 40px A`)));
+  for (const [k, a] of Object.entries(art)) ART[k] = typeof a === 'string' ? await img(a) : { color: await img(a.color), line: await img(a.line) };
+  if (v.type === 'race') initRace();
+};
+window.render = n => {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const done = scenes[V.type](frame / FPS); frame++;
+    out.push(cv.toDataURL('image/jpeg', .9).split(',')[1]);
+    if (done || frame > FPS * 75) return { out, done: true };
+  }
+  return { out, done: false };
+};
+window.events = () => events;
+</script>
