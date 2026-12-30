@@ -172,6 +172,65 @@ const scenes = {
     pill('Link in bio', 1250, '#ffdf3a', '#11124a', 76); text('Print at home or in class', 1420, 48);
     return k > 3.5;
   },
+  // Voice-over ad for the $9 bundle. V.cuts are the seconds where each spoken line starts.
+  voice(t) {
+    const i = V.cuts.filter(c => t >= c).length - 1, k = t - V.cuts[i];
+    if (V.last !== i) { V.last = i; events.push([t, 'tick']); }
+    const pop = Math.min(1, .7 + k * 1.8);
+    // Zoom into part of the real bundle cover (900 x 900 source).
+    const cover = (cx, cy, size, y = 900, w = 940) => {
+      const s = size / (1 + .04 * k);
+      g.save(); g.beginPath(); g.roundRect(540 - w / 2, y - w / 2, w, w, 50); g.clip();
+      g.drawImage(ART.bundle, cx - s / 2, cy - s / 2, s, s, 540 - w / 2, y - w / 2, w, w); g.restore();
+    };
+    const sub = (a, b) => { text(a, 1560, 72); if (b) text(b, 1665, 72, '#ffdf3a'); };
+    if (i === 0) {
+      bg('#c8321f', '#3a0b08');
+      g.save(); g.translate(540, 850); g.rotate(Math.sin(t * 22) * .05); g.scale(pop, pop);
+      g.fillStyle = '#11124a'; g.beginPath(); g.roundRect(-190, -370, 380, 740, 60); g.fill();
+      g.fillStyle = '#4fd8ff'; g.beginPath(); g.roundRect(-160, -300, 320, 590, 20); g.fill(); g.restore();
+      text('Is your child on the', 270, 80); text('phone AGAIN?', 385, 120, '#ffdf3a');
+    } else if (i === 1) {
+      bg('#3a3fe0', '#141552'); g.save(); g.translate(540, 960); g.scale(pop, pop); g.translate(-540, -960);
+      text('Try this', 840, 150); text('TONIGHT', 1040, 210, '#ffdf3a'); g.restore();
+    } else if (i === 2) {
+      bg('#3a3fe0', '#141552'); coloring('br', Math.min(1, k / 2), 140, 420, 800);
+      ['#c8321f', '#ffdf3a', '#1f9e44', '#2f7de0', '#ff8a2a'].forEach((c, n) => {
+        const x = 190 + n * 170, y = 1180 + Math.sin(t * 6 + n) * 25;
+        g.fillStyle = c; g.beginPath(); g.roundRect(x, y, 90, 260, 14); g.fill();
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + 45, y - 80); g.lineTo(x + 90, y); g.fill();
+      });
+      sub('Print a page,', 'hand them colors');
+    } else if (i === 3) {
+      bg('#8a6a00', '#2a2000'); cover(450, 495, 560);
+      sub('Draw 24 animals', 'step by step');
+    } else if (i === 4) {
+      bg('#2060d0', '#0a1f50'); cover(210, 450, 500);
+      sub('Color 60 flags', 'from around the world');
+    } else if (i === 5) {
+      bg('#0f6b5c', '#06241f'); cover(700, 500, 500);
+      sub('Discover', 'Moroccan zellige');
+    } else if (i === 6) {
+      bg('#3a3fe0', '#141552'); cover(450, 490, 880, 760);
+      text('3 books', 1390, 110);
+      if (k > 1.1) text('129 pages', 1530, 110);
+      if (k > 3) pill('$9', 1720, '#ffdf3a', '#11124a', 100);
+    } else if (i === 7) {
+      bg('#c8321f', '#3a0b08');
+      for (let n = 4; n >= 0; n--) if (k > n * .2) {
+        g.save(); g.translate(540 + (n - 2) * 90, 850 + n * 25); g.rotate((n - 2) * .09);
+        g.shadowColor = '#0008'; g.shadowBlur = 30; g.drawImage(ART.bundle, -320, -320, 640, 640); g.restore();
+      }
+      sub('Print the pages', 'as often as you like');
+    } else {
+      bg('#3a3fe0', '#141552'); cover(450, 490, 880, 720);
+      text('All 3 books: $9', 1320, 88, '#ffdf3a');
+      g.save(); g.translate(540, 1520); const z = 1 + .05 * Math.sin(t * 7); g.scale(z, z); g.translate(-540, -1520);
+      pill('LINK IN BIO', 1520, '#ffdf3a', '#11124a', 90); g.restore();
+      text('Printable PDF download', 1700, 46);
+    }
+    return t > V.end;
+  },
   calendar(t) {
     bg('#ff7a5c', '#c8321f');
     const lines = [['A big picture to color', 'for every month'], ['Habit trackers', 'and a year of moods'], ['Goals, birthdays', 'and notes']];

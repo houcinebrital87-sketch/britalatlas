@@ -18,6 +18,8 @@ const VIDEOS = [
   { id: '08-parents', type: 'promo', codes: ['ma', 'br', 'in'], hook: ['Kids glued', 'to a screen?', 'Print this tonight.'], steps: ['1. Print a flag', '2. Color it together', '3. Find it on a map'], who: 'For parents' },
   { id: '09-teachers', type: 'promo', codes: ['br', 'tr', 'us'], hook: ['Teachers:', 'need a quiet', 'geography activity?'], steps: ['Hand out a flag', 'Students color it', 'Then find the country'], who: 'For your classroom' },
   { id: '10-whats-inside', type: 'promo', codes: ['in', 'ma', 'br'], hook: ['A flag coloring', 'page, free.', 'See what you get.'], steps: ['The country name', 'A small color guide', 'A big flag to color'], who: 'Try it before you buy' },
+  // Needs VOICE=<voice-over file>; cuts match the pauses in that recording.
+  { id: '11-voice-bundle', type: 'voice', codes: ['br'], cuts: [0, 1.7, 3.23, 5.6, 8.75, 11.29, 13.33, 17.87, 19.99], end: 23 },
 ];
 
 // Original synthesized audio: a light loop, a pop per elimination, a chime on the win.
@@ -49,16 +51,19 @@ function wav(file, seconds, events) {
 
 (async () => {
   const shop = fs.readFileSync(path.join(__dirname, '../brital.html'), 'utf8');
-  const cover = JSON.parse(shop.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]).p.find(p => p.id === 'color-2027').i;
+  const products = JSON.parse(shop.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]).p;
+  const image = id => products.find(p => p.id === id).i;
+  const cover = image('color-2027');
   const browser = await chromium.launch();
   const helper = await browser.newPage();
   const art = await buildArt(helper, list, 2.6);
   const names = Object.fromEntries(list.map(c => [c.code, c.name]));
   const only = process.argv.slice(3);
-  for (const v of VIDEOS.filter(v => !only.length || only.includes(v.id))) {
+  for (const v of VIDEOS.filter(v => (!only.length || only.includes(v.id)) && (v.type !== 'voice' || process.env.VOICE))) {
     const page = await browser.newPage();
     await page.goto('file://' + path.join(__dirname, 'video.html'));
     const need = v.type === 'calendar' ? { cover } : Object.fromEntries(v.codes.map(c => [c, art[c]]));
+    if (v.type === 'voice') need.bundle = image('draw-bundle');
     await page.evaluate(([v, a, f]) => window.setup(v, a, f), [{ ...v, names }, need, fontCss]);
     const silent = `${out}/${v.id}.silent.mp4`;
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-crf', '21', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -70,7 +75,10 @@ function wav(file, seconds, events) {
     }
     ff.stdin.end(); await new Promise(ok => ff.on('close', ok));
     wav(`${out}/${v.id}.wav`, frames / 30, await page.evaluate(() => window.events()));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', `${out}/${v.id}.wav`, '-c:v', 'copy', '-af', 'volume=6dB', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', `${out}/${v.id}.mp4`]);
+    const audio = v.type === 'voice'
+      ? ['-i', process.env.VOICE, '-filter_complex', '[1:a]volume=-7dB[m];[2:a]aresample=44100[s];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]', '-map', '0:v', '-map', '[a]']
+      : ['-af', 'volume=6dB'];
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', `${out}/${v.id}.wav`, ...audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', `${out}/${v.id}.mp4`]);
     fs.unlinkSync(silent); fs.unlinkSync(`${out}/${v.id}.wav`);
     console.log(v.id, (frames / 30).toFixed(1) + 's');
     await page.close();
