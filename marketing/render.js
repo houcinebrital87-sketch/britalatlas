@@ -15,6 +15,9 @@ const VIDEOS = [
   { id: '05-race-europe-color', type: 'race', ending: 'color', seed: 23, len: 22, codes: region('Europe'), title: 'EUROPE ARENA', sub: 'The winner gets colored', hook: 'Pick your champion!' },
   { id: '06-free-5-pages', type: 'free', codes: ['ma', 'br', 'in', 'us', 'tr'] },
   { id: '07-race-asia', type: 'race', ending: 'comment', seed: 41, len: 22, codes: region('Asia'), title: 'ASIA ARENA', sub: 'Last flag standing', hook: 'Is yours in here?' },
+  { id: '08-parents', type: 'promo', codes: ['ma', 'br', 'in'], hook: ['Kids glued', 'to a screen?', 'Print this tonight.'], steps: ['1. Print a flag', '2. Color it together', '3. Find it on a map'], who: 'For parents' },
+  { id: '09-teachers', type: 'promo', codes: ['br', 'tr', 'us'], hook: ['Teachers:', 'need a quiet', 'geography activity?'], steps: ['Hand out a flag', 'Students color it', 'Then find the country'], who: 'For your classroom' },
+  { id: '10-whats-inside', type: 'promo', codes: ['in', 'ma', 'br'], hook: ['A flag coloring', 'page, free.', 'See what you get.'], steps: ['The country name', 'A small color guide', 'A big flag to color'], who: 'Try it before you buy' },
 ];
 
 // Original synthesized audio: a light loop, a pop per elimination, a chime on the win.

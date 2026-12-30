@@ -146,6 +146,32 @@ const scenes = {
     pill('Comment  FLAG', 1500, '#ffdf3a', '#11124a', 66); text('and I will send you the 5 pages', 1645, 44);
     return t > n * each + 1.5;
   },
+  // Buyer-facing ad: hook, three printed pages being colored, then the free offer.
+  promo(t) {
+    const HOOK = 2.2, each = 3.6, n = V.codes.length; bg('#3a3fe0', '#141552');
+    if (t < HOOK) {
+      text(V.hook[0], 780, 100); text(V.hook[1], 920, 100, '#ffdf3a'); text(V.hook[2], 1100, 54);
+      return false;
+    }
+    const s = t - HOOK;
+    if (s < n * each) {
+      const i = Math.floor(s / each), k = s - i * each, code = V.codes[i];
+      if (V.last !== i) { V.last = i; events.push([t, 'tick'], [t + .7, 'paint']); }
+      text(V.steps[i], 260, 80, '#ffdf3a');
+      const y = 430 + 120 * Math.max(0, 1 - k / .35);
+      g.fillStyle = '#fff'; g.fillRect(90, y, 900, 1150);
+      g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#11124a'; g.font = '800 58px A'; g.fillText(V.names[code], 140, y + 150, 560);
+      g.drawImage(ART[code].color, 740, y + 70, 200, 150);
+      coloring(code, Math.max(0, Math.min(1, (k - .7) / 2.3)), 140, y + 360, 800);
+      text('FREE printable pages', 1700, 52);
+      return false;
+    }
+    const k = s - n * each;
+    text('5 pages FREE', 420, 130, '#ffdf3a'); text(V.who, 570, 56);
+    V.codes.forEach((c, i) => { g.fillStyle = '#fff'; g.fillRect(105 + i * 300, 760, 270, 210); g.drawImage(ART[c].color, 120 + i * 300, 772, 240, 180); });
+    pill('Link in bio', 1250, '#ffdf3a', '#11124a', 76); text('Print at home or in class', 1420, 48);
+    return k > 3.5;
+  },
   calendar(t) {
     bg('#ff7a5c', '#c8321f');
     const lines = [['A big picture to color', 'for every month'], ['Habit trackers', 'and a year of moods'], ['Goals, birthdays', 'and notes']];
