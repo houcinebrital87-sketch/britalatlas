@@ -44,6 +44,7 @@ function wav(file, { events, rpm, len }) {
   const page = await browser.newPage();
   await page.goto('file://' + path.join(__dirname, 'feet.html'));
   await page.evaluate(([b, c, f]) => window.setup(b, c, f), [book, 'data:image/jpeg;base64,' + p.i.split(',')[1], fontCss]);
+  fs.writeFileSync(`${out}/use-your-feet-${id}-thumb.jpg`, Buffer.from(await page.evaluate(() => window.thumb()), 'base64'));
   const silent = `${out}/feet.silent.mp4`, audio = `${out}/feet.wav`, final = `${out}/use-your-feet-${id}.mp4`;
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; ; i += 30) {

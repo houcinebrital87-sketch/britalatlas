@@ -240,5 +240,15 @@ window.setup = async (book, coverSrc, fontCss) => {
 };
 window.draw = i => { S = frames[i]; sky(); road(); car(); hud(); ad(); dash(); };
 window.render = (i, n) => { const out = []; for (; n-- && i < frames.length; i++) { draw(i); out.push(cv.toDataURL('image/jpeg', .93).split(',')[1]); } return out; };
+// Cover image: a braking frame with a bigger hook in place of the title.
+window.thumb = () => {
+  S = frames[Math.round(8 * FPS)]; sky(); road(); car(); ad(); dash();
+  g.save(); g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [['CAN YOU', 450, 150, '#fff'], ['DRIVE THIS?', 600, 150, '#ffd23e']].forEach(([t, y, size, c]) => {
+    g.font = `900 ${size}px A`; g.lineWidth = 30; g.strokeStyle = '#0a0620'; g.strokeText(t, 540, y, 1000); g.fillStyle = c; g.fillText(t, 540, y, 1000);
+  });
+  g.restore();
+  return cv.toDataURL('image/jpeg', .95).split(',')[1];
+};
 window.sound = () => ({ events, rpm: frames.map(f => f.rpm), len: LEN });
 </script>
