@@ -1,0 +1,244 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "Use your feet!" driving reel: a book ad on top, night road, pedals and gearbox below.
+const W = 1080, H = 1920, FPS = 30, LEN = 25, cv = document.getElementById('c'), g = cv.getContext('2d');
+const HOR = 670, DASH = 1255, F = 900, CAM = 2.3, HIT = 6.6, SPEED = 14;
+const LANES = { clutch: { x: -2.1, c: '#22e8ff' }, brake: { x: 0, c: '#ff3347' }, gas: { x: 2.1, c: '#4dff6a' } };
+let BOOK, cover, frames = [], events = [];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rng(s) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+
+// ---- the drive: what the feet do and when ----
+const holds = { clutch: [], brake: [], gas: [] }, shifts = [];
+[[3.6, 2], [5.4, 3], [10.2, 4], [13.4, 4], [17.2, 5], [20.4, 6], [23.2, 5]].forEach(([t, gear]) => { holds.clutch.push([t, t + .45]); shifts.push([t + .22, gear]); });
+[[7.6, 2], [11.8, 3], [15.2, 3]].forEach(([t, gear]) => { holds.brake.push([t, t + .9]); holds.clutch.push([t + .3, t + .75]); shifts.push([t + .5, gear]); });
+shifts.push([1.8, 1]); shifts.sort((a, b) => a[0] - b[0]);
+{ let t = 1.8; const cuts = [...holds.clutch, ...holds.brake].sort((a, b) => a[0] - b[0]);
+  for (const [a, b] of cuts) { if (a > t) holds.gas.push([t, a]); t = Math.max(t, b); } holds.gas.push([t, LEN]); }
+const down = (k, t) => holds[k].some(([a, b]) => t >= a && t < b);
+// road bend over time: + bends right, - bends left
+const BEND = [[0, .35], [3, .6], [5, .1], [7, -.9], [10, -1], [12, -.2], [14.5, -.8], [17, 0], [19, .95], [21.5, .5], [23, -.7], [26, .6]];
+function bendAt(t) { let i = 0; while (i < BEND.length - 2 && BEND[i + 1][0] <= t) i++; const [a, va] = BEND[i], [b, vb] = BEND[i + 1], k = clamp((t - a) / (b - a)); return lerp(va, vb, k * k * (3 - 2 * k)); }
+
+function simulate() {
+  let rpm = 2600, gear = 0, dist = 0, v = 0, si = 0;
+  const p = { clutch: 0, brake: 0, gas: 0 };
+  for (let i = 0; i < LEN * FPS; i++) {
+    const t = i / FPS;
+    while (si < shifts.length && t >= shifts[si][0]) { const ng = shifts[si++][1]; if (ng > gear && gear) rpm -= 2400; else if (gear) rpm += 900; gear = ng; if (gear) events.push([t, 'shift']); }
+    for (const k in p) p[k] = lerp(p[k], down(k, t) ? 1 : 0, .45);
+    if (t < 1.8) rpm = 3100 + 500 * Math.max(0, Math.sin(t * 9));
+    else if (down('brake', t)) rpm -= 55;
+    else if (down('clutch', t)) rpm -= 40;
+    else rpm += Math.max(18, 110 - gear * 16);
+    rpm = clamp(rpm, 2500, 7600 + 90 * Math.sin(t * 40));
+    const target = t < 1.8 ? 0 : down('brake', t) ? 10 : 12 + gear * 3;
+    v = lerp(v, target, .05); dist += v / FPS;
+    for (const k of ['brake', 'gas']) if (holds[k].some(h => Math.abs(h[0] - t) < .5 / FPS)) events.push([t, k]);
+    frames.push({ t, rpm, gear, dist, v, bend: bendAt(t), p: { ...p } });
+  }
+  [0, .6, 1.2].forEach(t => events.push([t, t === 1.2 ? 'go' : 'beep']));
+}
+
+// ---- projection ----
+let S;
+const px = (x, d) => 540 + (x + S.bend * .0085 * d * d - S.bend * .35) * F / d;
+const py = (d, y = 0) => HOR + (CAM - y) * F / d;
+function strip(x0, x1, d0, d1, color, y = 0, n = 26) {
+  g.beginPath();
+  for (let i = 0; i <= n; i++) { const d = d0 * Math.pow(d1 / d0, i / n); g[i ? 'lineTo' : 'moveTo'](px(x0, d), py(d, y)); }
+  for (let i = n; i >= 0; i--) { const d = d0 * Math.pow(d1 / d0, i / n); g.lineTo(px(x1, d), py(d, y)); }
+  g.closePath(); g.fillStyle = color; g.fill();
+}
+function line(x, d0, d1, color, w, y = 0, glow = 0, n = 30) {
+  g.strokeStyle = color; g.lineCap = 'round'; g.shadowColor = color;
+  for (let i = 0; i < n; i++) {
+    const a = d0 * Math.pow(d1 / d0, i / n), b = d0 * Math.pow(d1 / d0, (i + 1) / n);
+    g.shadowBlur = glow; g.lineWidth = Math.max(1, w * F / a);
+    g.beginPath(); g.moveTo(px(x, a), py(a, y)); g.lineTo(px(x, b), py(b, y)); g.stroke();
+  }
+  g.shadowBlur = 0;
+}
+function box(x, y, w, h, r, fill, stroke, lw = 3, glow = 0) {
+  g.beginPath(); g.roundRect(x, y, w, h, r); g.shadowColor = stroke || fill; g.shadowBlur = glow;
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  g.shadowBlur = 0;
+}
+function txt(s, x, y, size, color = '#fff', max = 1000, weight = 900) {
+  g.font = `${weight} ${size}px A`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(s, x, y, max);
+}
+function poly(pts, fill, stroke, lw = 3) {
+  g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath();
+  g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); }
+}
+function circle(x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); }
+
+// ---- scenery ----
+const R = rng(7), stars = Array.from({ length: 170 }, () => [R() * W, R() * 560, R() * 2 + .5]);
+function sky() {
+  const s = g.createLinearGradient(0, 0, 0, HOR); s.addColorStop(0, '#0a0620'); s.addColorStop(.6, '#241145'); s.addColorStop(1, '#3d2362');
+  g.fillStyle = s; g.fillRect(0, 0, W, HOR);
+  for (const [x, y, r] of stars) circle(x, y, r, 'rgba(255,255,255,.6)');
+  const shift = -S.bend * 150;
+  circle(830 + shift, 585, 38, '#f3e8dc');
+  [['#2a1748', 590, 70, 1.3], ['#140c2a', 640, 50, 2.1]].forEach(([c, base, amp, f], j) => {
+    g.beginPath(); g.moveTo(0, HOR + 10);
+    for (let x = 0; x <= W; x += 30) { const u = (x - shift * (1 + j * .4)) / 100; g.lineTo(x, base - amp * (Math.sin(u * f * .5) * .6 + Math.sin(u * f * 1.3 + 2) * .4)); }
+    g.lineTo(W, HOR + 10); g.fillStyle = c; g.fill();
+  });
+  g.fillStyle = '#0a1018'; g.fillRect(0, HOR, W, DASH - HOR);
+}
+const FAR = 90, NEAR = 2.6;
+function every(gap, off, fn) { for (let d = FAR - (S.dist + off) % gap; d > NEAR + 1; d -= gap) fn(d, Math.floor((S.dist + off + d) / gap)); }
+function road() {
+  strip(-5, 5, NEAR, FAR, '#2b2a31');
+  every(6, 0, d => { for (const x of [-4.6, 4.6]) strip(x - .22, x + .22, d, Math.min(FAR, d + 2.6), '#e0262f', 0, 4); });
+  for (const x of [-3.5, 3.5]) line(x, NEAR, FAR, 'rgba(255,255,255,.35)', .05);
+  for (const [k, l] of Object.entries(LANES)) {
+    const on = S.p[k] > .5;
+    strip(l.x - .85, l.x + .85, NEAR, FAR, l.c + (on ? '38' : '20'));
+    for (const s of [-.85, .85]) line(l.x + s, NEAR, FAR, l.c, .045, 0, 12);
+    // tiles arrive at the target box when that foot must press
+    for (const [a, b] of holds[k]) {
+      if (k === 'gas') continue;
+      const d0 = Math.max(HIT, HIT + (a - S.t) * SPEED), d1 = Math.min(FAR, HIT + (b - S.t) * SPEED);
+      if (d1 > d0) { g.shadowColor = l.c; g.shadowBlur = 25; strip(l.x - .75, l.x + .75, d0, d1, l.c + 'd8', 0, 8); g.shadowBlur = 0; }
+    }
+    if (k === 'gas' && on) strip(l.x - .75, l.x + .75, HIT, FAR, l.c + '55');
+    g.shadowColor = l.c; g.shadowBlur = on ? 35 : 10;
+    strip(l.x - .85, l.x + .85, HIT - .5, HIT + .5, on ? l.c + 'b0' : l.c + '20', 0, 3);
+    g.strokeStyle = on ? '#fff' : l.c; g.lineWidth = 5; g.stroke(); g.shadowBlur = 0;
+    if (S.t < 3) { g.globalAlpha = clamp(3 - S.t); txt(k.toUpperCase(), px(l.x, HIT), py(HIT) - 2, 28, '#fff'); g.globalAlpha = 1; }
+  }
+  every(7, 0, d => { for (const x of [-6, 6]) line(x, d, d + .01, '#8d8fb5', .12, 0, 0, 1), post(x, d, 0, 1, '#8d8fb5', .1); });
+  for (const y of [.65, 1]) { line(-6, NEAR + 1.5, FAR, '#a9ccff', .09, y, 18); line(6, NEAR + 1.5, FAR, '#f3b8ee', .09, y, 18); }
+  every(22, 9, (d, n) => { const x = n % 2 ? 7.5 : -7.5; post(x, d, 0, 5.2, '#55566e', .09); const X = px(x - Math.sign(x) * .8, d), Y = py(d, 5.2);
+    g.strokeStyle = '#55566e'; g.lineWidth = Math.max(1, .08 * F / d); g.beginPath(); g.moveTo(px(x, d), Y); g.lineTo(X, Y); g.stroke();
+    g.shadowColor = '#ffe9c0'; g.shadowBlur = 40; circle(X, Y, Math.max(2, .16 * F / d), '#fff4dc'); g.shadowBlur = 0; });
+  if (Math.abs(S.bend) > .3) every(8, 3, d => sign(S.bend < 0 ? 6.4 : -6.4, d, Math.sign(S.bend)));
+}
+function post(x, d, y0, y1, color, w) { g.strokeStyle = color; g.lineWidth = Math.max(1, w * F / d); g.beginPath(); g.moveTo(px(x, d), py(d, y0)); g.lineTo(px(x, d), py(d, y1)); g.stroke(); }
+function sign(x, d, dir) {
+  const k = F / d, X = px(x, d), Y = py(d, 1.7);
+  box(X - .55 * k, Y - .38 * k, 1.1 * k, .76 * k, .08 * k, '#ffd21e');
+  g.strokeStyle = '#17131f'; g.lineWidth = .13 * k; g.lineJoin = 'miter';
+  for (const o of [-.22, .17]) { g.beginPath(); g.moveTo(X + (o - .08 * dir) * k, Y - .23 * k); g.lineTo(X + (o + .14 * dir) * k, Y); g.lineTo(X + (o - .08 * dir) * k, Y + .23 * k); g.stroke(); }
+}
+
+// ---- car ----
+function car() {
+  const braking = S.p.brake > .4;
+  g.save(); g.translate(540 + S.bend * 45, 1150 + Math.sin(S.t * 31) * (S.v > 1 ? 2 : .8)); g.rotate(S.bend * .055); g.scale(1.05, 1.05);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(0, 78, 220, 34, 0, 0, 7); g.fill();
+  for (const s of [-1, 1]) box(s * 150 - 38, 20, 76, 74, 16, '#0b0b10');
+  poly([[-122, -30], [-82, -100], [82, -100], [122, -30]], '#1d3a8c', '#3e63c9');
+  poly([[-90, -38], [-66, -88], [66, -88], [90, -38]], '#0d1430');
+  poly([[-178, -34], [178, -34], [196, 20], [182, 66], [-182, 66], [-196, 20]], '#2448ad', '#4c78e6');
+  poly([[-182, 34], [182, 34], [170, 72], [-170, 72]], '#14214d');
+  for (const s of [-1, 1]) box(s * 120 - 6, -78, 12, 46, 3, '#10101a');
+  poly([[-205, -90], [205, -90], [196, -70], [-196, -70]], '#11152b', '#4c78e6');
+  for (const x of [-142, -92, 92, 142]) { g.shadowColor = '#ff2b3d'; g.shadowBlur = braking ? 45 : 14; circle(x, 2, 22, braking ? '#ff5a66' : '#c9202f'); g.shadowBlur = 0; circle(x, 2, 11, '#2a0a10'); circle(x, 2, 6, braking ? '#ffd0d4' : '#ff3347'); }
+  box(-46, -14, 92, 32, 5, '#f4f4f4'); txt('BRITAL', 0, 3, 21, '#11124a', 82);
+  for (let i = -3; i <= 3; i++) box(i * 22 - 3, 40, 6, 30, 2, '#070a1c');
+  for (const s of [-1, 1]) { circle(s * 115, 52, 17, '#c8ccd8'); circle(s * 115, 52, 10, '#15151c'); }
+  const shift = shifts.some(([t]) => t > 2 && S.t >= t && S.t < t + .22);
+  if (shift) for (const s of [-1, 1]) { g.shadowColor = '#ff9a22'; g.shadowBlur = 40; poly([[s * 115 - 13, 58], [s * 115 + 13, 58], [s * 115, 128 + 20 * Math.sin(S.t * 90)]], '#ffd76a'); g.shadowBlur = 0; }
+  if (braking || S.t < 2.4 && S.t > 1.8) for (let i = 0; i < 14; i++) { const k = (S.t * 2.5 + i / 14) % 1, s = i % 2 ? 1 : -1; circle(s * (160 + k * 90 + (i % 3) * 14), 82 - k * 40, 14 + k * 30, `rgba(210,210,225,${.35 * (1 - k)})`); }
+  g.restore();
+}
+
+// ---- ad ----
+function ad() {
+  const pulse = 1 + .04 * Math.sin(S.t * 6);
+  box(30, 28, 1020, 300, 34, '#7a4dff', '#ffd23e', 7, 30);
+  g.save(); g.beginPath(); g.roundRect(48, 46, 264, 264, 22); g.clip(); g.drawImage(cover, 48, 46, 264, 264); g.restore();
+  txt('NEW BOOK', 687, 72, 30, '#ffd23e', 680, 800);
+  txt(BOOK.title, 687, 128, 70, '#fff', 700);
+  txt(BOOK.sub, 687, 188, 36, '#e8e0ff', 690, 600);
+  g.save(); g.translate(560, 260); g.scale(pulse, pulse); box(-200, -38, 400, 76, 38, '#ffd23e'); txt('GET IT · ' + BOOK.price, 0, 3, 40, '#16132e', 360); g.restore();
+  txt('Link in bio', 900, 245, 32, '#fff', 220, 800); txt('BRITAL', 900, 287, 36, '#ffd23e', 220);
+}
+function hud() {
+  txt('USE YOUR FEET!', 540, 405, 90);
+  txt('Left = Clutch  |  Right = Brake + Gas', 540, 478, 35, '#7fe3ff');
+  if (S.t < 2.6) {
+    const n = S.t < .6 ? 1 : S.t < 1.2 ? 2 : 3;
+    ['#ff3347', '#ffb020', '#4dff6a'].forEach((c, i) => { g.shadowColor = c; g.shadowBlur = i < n ? 30 : 0; circle(450 + i * 90, 558, 31, '#fff'); circle(450 + i * 90, 558, 27, i < n ? c : '#33303c'); g.shadowBlur = 0; });
+    if (n === 3) { g.shadowColor = '#4dff6a'; g.shadowBlur = 30; txt('GO!', 540, 655, 105, '#4dff6a'); g.shadowBlur = 0; }
+  }
+}
+
+// ---- dashboard ----
+let carbon;
+function pedal(x, y, w, h, c, dim, label, on) {
+  box(x, y + on * 10, w, h, 26, on > .5 ? c : dim, c, 5, on * 45);
+  for (let i = 0; i < 7; i++) box(x + 18, y + 66 + i * 32 + on * 10, w - 36, 12, 6, 'rgba(0,0,0,.6)');
+  txt(label, x + w / 2, y + 30 + on * 10, 22);
+}
+function shoe(x, y, rim) {
+  g.save(); g.translate(x, y);
+  poly([[-46, 230], [46, 230], [82, 460], [-76, 460]], '#2c3a5c');
+  g.beginPath(); g.moveTo(-6, 0); g.bezierCurveTo(48, -4, 62, 60, 56, 140); g.bezierCurveTo(54, 190, 66, 250, 36, 284); g.bezierCurveTo(10, 300, -36, 298, -46, 270); g.bezierCurveTo(-66, 220, -52, 150, -58, 90); g.bezierCurveTo(-64, 24, -40, 2, -6, 0);
+  g.fillStyle = '#19191f'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 11; g.stroke();
+  poly([[-34, 30], [28, 28], [24, 88], [-30, 90]], '#3a3a44');
+  g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const q = 104 + i * 27; g.beginPath(); g.moveTo(-26, q); g.lineTo(24, q + 22); g.moveTo(24, q); g.lineTo(-26, q + 22); g.stroke(); }
+  g.beginPath(); g.ellipse(0, 238, 38, 44, 0, 0, 7); g.fillStyle = '#e0a979'; g.fill(); g.strokeStyle = rim; g.lineWidth = 9; g.stroke();
+  g.restore();
+}
+function tach() {
+  const x = 540, y = DASH + 195, r = 168, red = S.rpm > 6900;
+  g.shadowColor = '#ff3347'; g.shadowBlur = red ? 55 : 0; circle(x, y, r + 6, red ? '#ff5560' : '#8a8a92'); g.shadowBlur = 0; circle(x, y, r, '#0c0c10');
+  const ang = v => Math.PI * (.75 + 1.5 * v / 8);
+  g.strokeStyle = '#e0262f'; g.lineWidth = 16; g.beginPath(); g.arc(x, y, r - 16, ang(6.8), ang(8)); g.stroke();
+  for (let i = 0; i <= 40; i++) { const a = ang(i / 5), big = i % 5 === 0; g.strokeStyle = '#fff'; g.lineWidth = big ? 6 : 2.5; g.beginPath(); g.moveTo(x + Math.cos(a) * (r - 10), y + Math.sin(a) * (r - 10)); g.lineTo(x + Math.cos(a) * (r - (big ? 36 : 24)), y + Math.sin(a) * (r - (big ? 36 : 24))); g.stroke(); }
+  for (let i = 0; i <= 8; i++) txt(i, x + Math.cos(ang(i)) * (r - 60), y + Math.sin(ang(i)) * (r - 60), 24);
+  txt('×1000 RPM', x, y + 70, 19, '#aaa'); txt(String(Math.round(S.rpm / 100) * 100), x, y + 122, 30);
+  const a = ang(S.rpm / 1000); g.strokeStyle = '#ff3b30'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - Math.cos(a) * 24, y - Math.sin(a) * 24); g.lineTo(x + Math.cos(a) * (r - 22), y + Math.sin(a) * (r - 22)); g.stroke();
+  circle(x, y, 22, '#f0d8d8');
+}
+function gearbox() {
+  const x = 380, y = DASH + 400, slot = n => n ? [450 + Math.floor((n - 1) / 2) * 90, n % 2 ? y + 55 : y + 178] : [540, y + 116];
+  box(x, y, 320, 242, 10, '#0c0c10', '#8a8a92', 5);
+  g.strokeStyle = '#55555e'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(450, y + 116); g.lineTo(630, y + 116);
+  for (let i = 0; i < 3; i++) { g.moveTo(450 + i * 90, y + 55); g.lineTo(450 + i * 90, y + 178); } g.stroke();
+  for (let n = 1; n <= 6; n++) txt(n, slot(n)[0], n % 2 ? y + 28 : y + 214, 24);
+  const k = S.knob; g.shadowColor = '#ffd21e'; g.shadowBlur = 40; circle(k[0], k[1], 29, '#ffd21e'); g.shadowBlur = 0; circle(k[0], k[1], 22, '#fff6c8'); txt(S.gear || 'N', k[0], k[1] + 2, 28, '#c88a00');
+}
+function dash() {
+  g.fillStyle = carbon; g.fillRect(0, DASH, W, H - DASH);
+  g.fillStyle = '#ffa94d'; g.fillRect(0, DASH - 6, W, 7);
+  for (const x of [345, 735]) { g.fillStyle = '#44444c'; g.fillRect(x - 2, DASH + 20, 4, 620); }
+  txt('CLUTCH', 170, DASH + 42, 34, '#22e8ff'); txt('(LEFT FOOT)', 170, DASH + 84, 23, '#22e8ff');
+  txt('BRAKE  |  GAS', 908, DASH + 42, 32); txt('(RIGHT FOOT)', 908, DASH + 84, 23);
+  g.fillStyle = '#4a4a52'; g.fillRect(985, DASH + 430, 14, 190);
+  pedal(85, DASH + 135, 172, 300, '#22e8ff', '#07434e', 'CLUTCH', S.p.clutch);
+  pedal(757, DASH + 165, 128, 270, '#ff3347', '#4a1016', 'BRAKE', S.p.brake);
+  pedal(927, DASH + 135, 128, 300, '#4dff6a', '#104a1e', 'GAS', S.p.gas);
+  tach(); gearbox();
+  shoe(170 + (1 - S.p.clutch) * 8, DASH + 190 + S.p.clutch * 22, '#22e8ff');
+  shoe(lerp(991, 821, S.foot), DASH + 190 + Math.max(S.p.gas, S.p.brake) * 22, '#22e8ff');
+}
+
+window.setup = async (book, coverSrc, fontCss) => {
+  BOOK = book;
+  document.head.insertAdjacentHTML('beforeend', `<style>${fontCss}</style>`);
+  await Promise.all([400, 600, 800].map(w => document.fonts.load(`${w} 40px A`)));
+  cover = new Image(); cover.src = coverSrc; await cover.decode();
+  const p = document.createElement('canvas'); p.width = p.height = 16; const c = p.getContext('2d');
+  c.fillStyle = '#141416'; c.fillRect(0, 0, 16, 16); c.fillStyle = '#222226'; c.fillRect(0, 0, 8, 8); c.fillRect(8, 8, 8, 8);
+  carbon = g.createPattern(p, 'repeat');
+  simulate();
+  let foot = 0, knob = [540, DASH + 516];
+  for (const s of frames) {
+    foot = lerp(foot, down('brake', s.t) ? 1 : 0, .4); s.foot = foot;
+    const n = s.gear, to = n ? [450 + Math.floor((n - 1) / 2) * 90, DASH + 400 + (n % 2 ? 55 : 178)] : [540, DASH + 516];
+    knob = [lerp(knob[0], to[0], .35), lerp(knob[1], to[1], .35)]; s.knob = knob;
+  }
+};
+window.draw = i => { S = frames[i]; sky(); road(); car(); hud(); ad(); dash(); };
+window.render = (i, n) => { const out = []; for (; n-- && i < frames.length; i++) { draw(i); out.push(cv.toDataURL('image/jpeg', .93).split(',')[1]); } return out; };
+window.sound = () => ({ events, rpm: frames.map(f => f.rpm), len: LEN });
+</script>
